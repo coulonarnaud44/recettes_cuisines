@@ -1,0 +1,35 @@
+rules_version = '2';
+
+// Le carnet n'est ouvert qu'aux adresses confirmées présentes dans « membres ».
+// Premier membre : à créer à la main dans la console Firebase, avec comme
+// identifiant l'adresse en minuscules et le champ role = "admin".
+service cloud.firestore {
+  match /databases/{base}/documents {
+    function courriel() {
+      return request.auth.token.email.lower();
+    }
+    function confirme() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function membre() {
+      return confirme() && exists(/databases/$(base)/documents/membres/$(courriel()));
+    }
+    function admin() {
+      return membre()
+        && get(/databases/$(base)/documents/membres/$(courriel())).data.role == 'admin';
+    }
+
+    match /membres/{adresse} {
+      // Chacun peut vérifier sa propre invitation
+      allow get: if confirme() && (adresse == courriel() || membre());
+      allow list: if membre();
+      // L'admin ne peut pas se retirer lui-même : le carnet resterait sans gérant
+      allow write: if admin() && adresse != courriel();
+    }
+
+    match /{collection}/{id} {
+      allow read, write: if collection in ['recettes', 'photos', 'courses', 'planning', 'journal']
+        && membre();
+    }
+  }
+}

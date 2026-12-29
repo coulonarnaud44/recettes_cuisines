@@ -1,0 +1,57 @@
+name: recettes_des_coulons
+description: "Le carnet de recettes partagé de la famille Coulon."
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.4
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  cloud_firestore: ^7.1.0
+  image_picker: ^1.2.3
+  image: ^4.15.1
+  file_picker: ^13.6.0
+  shared_preferences: ^2.5.5
+  wakelock_plus: ^1.6.1
+  google_mlkit_text_recognition: ^0.16.0
+  audioplayers: 6.1.0
+  web: ^1.1.1
+  flutter_localizations:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "icone/icone.png"
+  adaptive_icon_background: "#F3EAD8"
+  adaptive_icon_foreground: "icone/icone_avant.png"
+  web:
+    generate: true
+    image_path: "icone/icone.png"
+    background_color: "#F3EAD8"
+    theme_color: "#F3EAD8"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/sons/
+    - assets/polices/Caveat_OFL.txt
+    - assets/polices/Lora_OFL.txt
+  # Polices embarquées, sous licence OFL
+  fonts:
+    - family: Caveat
+      fonts:
+        - asset: assets/polices/Caveat.ttf
+    - family: Lora
+      fonts:
+        - asset: assets/polices/Lora.ttf
+        - asset: assets/polices/Lora-Italic.ttf
+          style: italic
