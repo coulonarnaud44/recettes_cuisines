@@ -309,7 +309,7 @@ List<String> _recoller(List<String> lignes, bool depuisPhoto) {
 
 String _devinerCategorie(String titre, List<String> ingredients) {
   final t = normaliser(titre);
-  if (RegExp('gateau|tarte aux? (pomme|fraise|citron|poire|chocolat|framboise|abricot|prune)|cake au (chocolat|citron|yaourt)|'
+  if (RegExp('gateau|tarte aux? (pomme|fraise|citron|poire|chocolat|framboise|abricot|prune)s?(?![a-z]| de terre)|cake au (chocolat|citron|yaourt)|'
           'mousse au|crepe|biscuit|cookie|dessert|clafoutis|crumble|flan patissier|creme brulee|cannele|canele|madeleine|brownie|'
           'fondant|moelleux|muffin|tiramisu|gaufre|sable')
       .hasMatch(t)) {

@@ -97,6 +97,7 @@ Versez sur la pâte et enfournez.
 ''', depuisPhoto: true)!;
     expect(r.titre, 'Tarte aux poireaux');
     expect(r.parts, 6);
+    expect(r.categorie, 'Plat', reason: 'poireaux ne veut pas dire poire');
     expect(r.ingredients, ['1 pâte brisée', '4 poireaux', '20 cl de crème', 'Sel, poivre']);
     expect(r.etapes, [
       'Lavez les poireaux et coupez-les en rondelles. Faites-les fondre 20 minutes.',
@@ -115,5 +116,12 @@ Versez sur la pâte et enfournez.
     expect(decouperRecette('Bonjour,\nà demain.'), isNull);
     expect(decouperRecette('Ingrédients'), isNull);
     expect(decouperRecette('Préparation'), isNull);
+  });
+
+  test('tartes sucrées et salées', () {
+    String categorie(String titre) => decouperRecette('$titre\nIngrédients\n1 pâte')!.categorie;
+    expect(categorie('Tarte aux pommes'), 'Dessert');
+    expect(categorie('Tarte aux poires et amandes'), 'Dessert');
+    expect(categorie('Tarte aux pommes de terre'), 'Plat');
   });
 }
