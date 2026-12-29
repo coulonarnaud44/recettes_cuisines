@@ -12,11 +12,14 @@ import 'import.dart';
 
 /// Création ou modification d'une recette.
 class Formulaire extends StatefulWidget {
-  const Formulaire({super.key, this.recette, this.photo = ''});
+  const Formulaire({super.key, this.recette, this.photo = '', this.aImporter = ''});
 
   /// Recette à modifier, ou null pour une nouvelle.
   final Recette? recette;
   final String photo;
+
+  /// Lien ou texte reçu d'une autre appli, à importer dès l'ouverture.
+  final String aImporter;
 
   @override
   State<Formulaire> createState() => _FormulaireState();
@@ -46,6 +49,9 @@ class _FormulaireState extends State<Formulaire> {
     super.initState();
     _remplir(widget.recette ?? const Recette(titre: ''));
     _depart = _empreinte();
+    if (widget.aImporter.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _importer(widget.aImporter));
+    }
   }
 
   @override
@@ -71,10 +77,13 @@ class _FormulaireState extends State<Formulaire> {
     _mot.text = r.mot;
   }
 
-  Future<void> _importer() async {
-    final r = await Navigator.push(context, MaterialPageRoute<Recette>(builder: (_) => const EcranImport()));
+  Future<void> _importer([String texte = '']) async {
+    final r = await Navigator.push(context, MaterialPageRoute<Import>(builder: (_) => EcranImport(texte: texte)));
     if (r == null || !mounted) return;
-    setState(() => _remplir(r));
+    setState(() {
+      _remplir(r.recette);
+      _nouvellePhoto = r.photo ?? _nouvellePhoto;
+    });
     annoncer('Relisez la fiche, puis enregistrez');
   }
 
@@ -169,7 +178,7 @@ class _FormulaireState extends State<Formulaire> {
                   OutlinedButton.icon(
                     onPressed: _importer,
                     icon: const Icon(Icons.content_paste_go),
-                    label: const Text('Importer un texte ou une photo'),
+                    label: const Text('Importer un lien, un texte, une photo'),
                   ),
                 Champ(
                   nom: 'Nom de la recette',

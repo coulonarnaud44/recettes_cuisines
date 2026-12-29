@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recettes_des_coulons/appli.dart';
+import 'package:recettes_des_coulons/donnees/alarmes.dart';
 import 'package:recettes_des_coulons/donnees/carnet.dart';
 import 'package:recettes_des_coulons/donnees/depot_local.dart';
 import 'package:recettes_des_coulons/ecrans/accueil.dart';
@@ -30,6 +31,11 @@ const _gratin = Recette(
   etapes: ['Éplucher les pommes de terre et les couper en rondelles.', 'Cuire 1 h 15 à 160 °C.', 'Servir.'],
   mot: 'Encore meilleur réchauffé le lendemain.',
 );
+
+class _SansAlarme extends Alarmes {
+  @override
+  bool get disponibles => false;
+}
 
 Future<Carnet> _lancer(WidgetTester t, {Size taille = const Size(360, 640), bool sombre = false}) async {
   SharedPreferences.setMockInitialValues({});
@@ -68,6 +74,7 @@ void main() {
   setUpAll(() async {
     await chargerPolices();
     Minuteurs.sonnerie = () async {};
+    Minuteurs.alarmes = _SansAlarme();
     Minuteurs.garderEcranAllume = (_) async {};
   });
 
@@ -109,7 +116,7 @@ void main() {
   testWidgets('importer un texte remplit la fiche', (t) async {
     await _lancer(t);
     await _toucher(t, find.byTooltip('Ajouter une recette'));
-    await _toucher(t, find.text('Importer un texte ou une photo'));
+    await _toucher(t, find.text('Importer un lien, un texte, une photo'));
     await t.enterText(find.byType(TextField), 'Crêpes\nIngrédients\n250 g de farine\nPréparation\nMélanger le tout.');
     await _capture(t, '03_import');
     await _toucher(t, find.text('Remplir la fiche'));
@@ -167,6 +174,9 @@ void main() {
     await t.pump();
     expect(find.text('1:15:00'), findsOneWidget);
     await _capture(t, '09_cuisine');
+    await t.tap(find.text('+1'));
+    await t.pump();
+    expect(find.text('1:16:00'), findsOneWidget);
     await t.tap(find.byIcon(Icons.close).last);
     await t.pump();
     expect(Minuteurs.instance.actifs, isEmpty);
@@ -198,6 +208,8 @@ void main() {
     expect(find.text('Dans le panier'), findsOneWidget);
     await _toucher(t, find.text('Vider les cochés'));
     expect(c.articles, hasLength(2));
+    await _toucher(t, find.text('Annuler'));
+    expect(c.articles, hasLength(3));
   });
 
   testWidgets('planning : note libre et changement de semaine', (t) async {
@@ -224,5 +236,56 @@ void main() {
     await t.pumpAndSettle();
     await _toucher(t, find.text(_gratin.titre));
     await _capture(t, '14_sombre_large');
+  });
+
+  testWidgets('trier et filtrer', (t) async {
+    final c = await _lancer(t);
+    c
+      ..enregistrer(_gratin)
+      ..enregistrer(const Recette(titre: 'Mousse', categorie: 'Dessert', preparation: 15, etiquettes: ['famille']))
+      ..enregistrer(const Recette(titre: 'Olives', categorie: 'Apéritif'));
+    await t.pumpAndSettle();
+    await _toucher(t, find.byTooltip('Trier et filtrer'));
+    await _toucher(t, find.text('20 min max'));
+    await _capture(t, '15_filtres');
+    await _toucher(t, find.text('Voir 1 recette'));
+    expect(find.text('Mousse'), findsOneWidget);
+    expect(find.text(_gratin.titre), findsNothing);
+    await _toucher(t, find.byTooltip('Trier et filtrer'));
+    await _toucher(t, find.text('Tout effacer'));
+    await _toucher(t, find.text('Apéritif'));
+    await _toucher(t, find.text('Voir 1 recette'));
+    expect(find.text('Olives'), findsOneWidget);
+    await _toucher(t, find.text('Dessert'));
+    expect(find.text('Mousse'), findsOneWidget);
+  });
+
+  testWidgets('gros caractères : rien ne déborde', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    final c = await _lancer(t);
+    c.enregistrer(_gratin);
+    c.ajouterArticles(const [Article(nom: 'pommes de terre à chair ferme', quantite: 1250, unite: 'g', origine: 'Gratin')]);
+    await t.pumpAndSettle();
+    await _toucher(t, find.byTooltip('Trier et filtrer'));
+    await _toucher(t, find.textContaining('Voir'));
+    await _toucher(t, find.text(_gratin.titre));
+    await _capture(t, '16_gros_fiche');
+    await _toucher(t, find.text('Planifier'));
+    await _capture(t, '17_gros_planifier');
+    await _toucher(t, find.text('Fermer'));
+    await _toucher(t, find.text('Étape par étape'));
+    await _toucher(t, find.text('Suivante'));
+    await _capture(t, '18_gros_cuisine');
+    await _toucher(t, find.byType(CloseButton));
+    await _toucher(t, find.byTooltip('Modifier'));
+    await _toucher(t, find.byType(CloseButton));
+    await _toucher(t, find.byType(BackButton));
+    await _toucher(t, find.text('Planning'));
+    await _capture(t, '19_gros_planning');
+    await _toucher(t, find.text('Courses'));
+    await _capture(t, '20_gros_courses');
+    await _toucher(t, find.textContaining('1250 g'));
+    await _capture(t, '21_gros_article');
   });
 }

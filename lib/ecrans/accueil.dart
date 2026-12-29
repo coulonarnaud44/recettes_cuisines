@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../donnees/carnet.dart';
+import '../donnees/partage_recu.dart';
 import 'courses.dart';
+import 'formulaire.dart';
 import 'liste.dart';
 import 'planning.dart';
+import 'transfert.dart';
 
 /// Les trois onglets : recettes, planning et courses.
 class Accueil extends StatefulWidget {
@@ -18,6 +21,24 @@ class Accueil extends StatefulWidget {
 
 class _AccueilState extends State<Accueil> {
   int _onglet = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    PartageRecu.ecouter((texte) {
+      if (!mounted) return;
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => Formulaire(aImporter: texte)));
+    });
+    if (widget.surCompte != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => proposerTransfert(context));
+    }
+  }
+
+  @override
+  void dispose() {
+    PartageRecu.arreter();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

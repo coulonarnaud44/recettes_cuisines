@@ -22,3 +22,12 @@ Sans réglage, l'appli tourne en mode essai : le carnet reste sur l'appareil.
    `lib/donnees/config_firebase.dart`.
 
 Les autres personnes sont ensuite invitées depuis l'appli : Compte > Inviter.
+
+## Essayer le partage sans projet Firebase
+
+Avec l'émulateur Firebase (Java 25 ou plus récent) :
+
+1. `firebase emulators:start --only auth,firestore --project demo-recettes`
+2. `python outils/tester_regles.py` vérifie qui peut lire et écrire quoi, et crée des comptes
+   fictifs (`chef@essai.fr` gère le carnet, mot de passe `secret1`). Il vide l'émulateur à chaque fois.
+3. `flutter run -d chrome --dart-define=EMULATEUR=true`

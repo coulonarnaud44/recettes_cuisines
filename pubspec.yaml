@@ -1,7 +1,7 @@
 name: recettes_des_coulons
 description: "Le carnet de recettes partagé de la famille Coulon."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.10.4
@@ -21,6 +21,10 @@ dependencies:
   web: ^1.1.1
   flutter_localizations:
     sdk: flutter
+  flutter_local_notifications: ^22.3.3
+  timezone: ^0.11.2
+  share_plus: ^13.3.1
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:

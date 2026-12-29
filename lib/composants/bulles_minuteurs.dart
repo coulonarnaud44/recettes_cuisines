@@ -43,6 +43,17 @@ class BullesMinuteurs extends StatelessWidget {
                         ),
                         Semantics(
                           button: true,
+                          label: 'Ajouter une minute',
+                          excludeSemantics: true,
+                          child: InkResponse(
+                            onTap: () => Minuteurs.instance.prolonger(m, const Duration(minutes: 1)),
+                            child: Padding(
+                                padding: const EdgeInsets.all(11),
+                                child: Text('+1', style: corps(14, t.fond, graisse: 600).copyWith(height: 1.2))),
+                          ),
+                        ),
+                        Semantics(
+                          button: true,
                           label: 'Arrêter le minuteur',
                           child: InkResponse(
                             onTap: () => Minuteurs.instance.arreter(m),

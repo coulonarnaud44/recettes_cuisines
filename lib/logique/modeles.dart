@@ -31,6 +31,7 @@ class Recette {
     this.note = 0,
     this.cuisinee = const [],
     this.supprimeeLe = 0,
+    this.ajouteeLe = 0,
   });
 
   factory Recette.lire(String id, Map<String, dynamic> d) {
@@ -52,6 +53,8 @@ class Recette {
       note: _entier(d['rating']).clamp(0, 5),
       cuisinee: _liste(d['cooked'])..sort((a, b) => b.compareTo(a)),
       supprimeeLe: _entier(d['deleted']),
+      // Les fiches de la page d'origine n'ont que la date de modification
+      ajouteeLe: _entier(d['created'] ?? d['updated']),
     );
   }
 
@@ -81,7 +84,12 @@ class Recette {
   /// Date de mise à la corbeille en millisecondes, 0 si la recette est active.
   final int supprimeeLe;
 
+  /// Date d'ajout en millisecondes, pour trier par nouveauté.
+  final int ajouteeLe;
+
   int get tempsTotal => preparation + cuisson;
+
+  Recette avecMot(String mot) => Recette.lire(id, {...tousLesChamps(), 'notes': mot});
 
   /// Champs saisis dans le formulaire. Favori, note et compteur n'y sont pas :
   /// enregistrer la fiche n'écrase donc pas ce qu'un proche vient de changer.
@@ -105,6 +113,7 @@ class Recette {
         'rating': note,
         'cooked': cuisinee,
         'deleted': supprimeeLe,
+        'created': ajouteeLe,
       };
 }
 

@@ -4,14 +4,15 @@ import '../composants/communs.dart';
 import '../donnees/carnet.dart';
 import '../logique/dates.dart';
 import '../logique/modeles.dart';
-import '../logique/texte.dart';
+import '../logique/tri.dart';
 import '../theme.dart';
 import 'corbeille.dart';
 import 'fiche.dart';
+import 'filtres.dart';
 import 'formulaire.dart';
 import 'sauvegarde.dart';
 
-const _filtres = ['Tout', 'Entrée', 'Plat', 'Dessert', _favoris];
+const _pastilles = ['Tout', 'Entrée', 'Plat', 'Dessert', _favoris];
 const _favoris = '♥';
 
 /// Accueil : recherche, filtres et liste des recettes.
@@ -25,7 +26,8 @@ class EcranListe extends StatefulWidget {
 
 class _EcranListeState extends State<EcranListe> {
   final _recherche = TextEditingController();
-  String _filtre = 'Tout';
+  Filtres _filtres = const Filtres();
+  bool _favorisSeuls = false;
 
   @override
   void dispose() {
@@ -33,18 +35,8 @@ class _EcranListeState extends State<EcranListe> {
     super.dispose();
   }
 
-  List<Recette> _visibles(List<Recette> toutes) {
-    // Chaque mot doit être trouvé : « poulet citron » cherche les deux
-    final mots = normaliser(_recherche.text).split(RegExp(r'\s+')).where((m) => m.isNotEmpty);
-    return toutes.where((r) {
-      if (_filtre == _favoris && !r.favori) return false;
-      if (_filtre != 'Tout' && _filtre != _favoris && r.categorie != _filtre) return false;
-      if (mots.isEmpty) return true;
-      final texte = normaliser([r.titre, ...r.ingredients, ...r.etiquettes].join(' '));
-      return mots.every(texte.contains);
-    }).toList()
-      ..sort((a, b) => normaliser(a.titre).compareTo(normaliser(b.titre)));
-  }
+  List<Recette> _visibles(List<Recette> toutes, Filtres filtres) =>
+      filtrer(toutes, filtres, recherche: _recherche.text, favoris: _favorisSeuls);
 
   void _ouvrir(Widget ecran) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ecran));
 
@@ -52,7 +44,7 @@ class _EcranListeState extends State<EcranListe> {
   Widget build(BuildContext context) {
     final t = Teintes.de(context);
     final carnet = CarnetScope.of(context);
-    final visibles = _visibles(carnet.recettes);
+    final visibles = _visibles(carnet.recettes, _filtres);
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         backgroundColor: t.encre,
@@ -71,15 +63,33 @@ class _EcranListeState extends State<EcranListe> {
               textInputAction: TextInputAction.search,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Rechercher un nom, un ingrédient',
+                hintText: 'Nom ou ingrédient',
                 prefixIcon: Icon(Icons.search, color: t.discret),
-                suffixIcon: _recherche.text.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'Effacer la recherche',
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setState(_recherche.clear),
-                      ),
+                suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (_recherche.text.isNotEmpty)
+                    IconButton(
+                      tooltip: 'Effacer la recherche',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => setState(_recherche.clear),
+                    ),
+                  IconButton(
+                    tooltip: 'Trier et filtrer',
+                    icon: Badge(
+                        isLabelVisible: _pastilles.contains(_filtres.categorie)
+                            ? _filtres.avec(categorie: '').actifs
+                            : _filtres.actifs, backgroundColor: t.rouge, child: const Icon(Icons.tune)),
+                    onPressed: () {
+                      FocusManager.instance.primaryFocus?.unfocus();
+                      ouvrirFiltres(
+                        context,
+                        filtres: _filtres,
+                        recettes: carnet.recettes,
+                        compter: (f) => _visibles(carnet.recettes, f).length,
+                        surChoix: (f) => setState(() => _filtres = f),
+                      );
+                    },
+                  ),
+                ]),
               ),
             ),
           ),
@@ -88,7 +98,7 @@ class _EcranListeState extends State<EcranListe> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: [for (final f in _filtres) _pastille(f, t)],
+              children: [for (final f in _pastilles) _pastille(f, t)],
             ),
           ),
           Expanded(
@@ -106,7 +116,11 @@ class _EcranListeState extends State<EcranListe> {
   }
 
   Widget _pastille(String nom, Teintes t) {
-    final actif = nom == _filtre;
+    final actif = switch (nom) {
+      _favoris => _favorisSeuls,
+      'Tout' => !_favorisSeuls && _filtres.categorie.isEmpty,
+      _ => !_favorisSeuls && _filtres.categorie == nom,
+    };
     return Semantics(
       selected: actif,
       button: true,
@@ -118,7 +132,10 @@ class _EcranListeState extends State<EcranListe> {
           shape: const StadiumBorder(),
           child: InkWell(
             customBorder: const StadiumBorder(),
-            onTap: () => setState(() => _filtre = nom),
+            onTap: () => setState(() {
+              _favorisSeuls = nom == _favoris;
+              _filtres = _filtres.avec(categorie: nom == 'Tout' || nom == _favoris ? '' : nom);
+            }),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Center(

@@ -17,7 +17,8 @@ final _astuce = _re(r"^(note de l['’]auteur|notes?|astuces?|conseils?)\s*:?$")
 final _puce = RegExp(r'^[-•*·]\s*');
 final _verbe = _re(r'^(pr[ée]chauff|m[ée]lang|ajout|fai(re|tes)|mett|vers|coup|[ée]pluch|cui(re|sez)|laiss|battre|battez|incorpor|dispos|serv|enfourn|chauff|[ée]goutt|sal(er|ez)|lav(er|ez)|dans (un|une|le|la)|[ée]tal|beurr|port(er|ez)|retir|d[ée]coup|r[ée]serv|pendant|sortir|sortez|rouler|saupoudr|fouett|mix(er|ez))');
 
-String _corriger(String s) => s.replaceAll(RegExp(r'\boeuf'), 'œuf').replaceAll(RegExp(r'\bOeuf'), 'Œuf');
+/// « oeuf » s'écrit « œuf » : sans cela, la recherche et le tri les séparent.
+String corrigerOe(String s) => s.replaceAll(RegExp(r'\boeuf'), 'œuf').replaceAll(RegExp(r'\bOeuf'), 'Œuf');
 String _sansDeuxPoints(String s) => s.replaceFirst(RegExp(r'\s*[:：]\s*$'), '').trim();
 String _sansGuillemets(String s) => s.replaceAll(RegExp(r'^[«"“]\s*|\s*[»"”]$'), '');
 
@@ -84,7 +85,7 @@ Recette? decouperRecette(String texte, {bool depuisPhoto = false}) {
   final titre = _trouverTitre(entete);
   return Recette(
     titre: titre.length > 120 ? titre.substring(0, 120) : titre,
-    categorie: _devinerCategorie(titre, ingredients),
+    categorie: devinerCategorie(titre, ingredients),
     preparation: temps.preparation,
     cuisson: temps.cuisson,
     parts: parts ?? 4,
@@ -178,7 +179,7 @@ String _trouverTitre(List<String> entete) {
       l = '$l $suivante';
       i++;
     }
-    sortie.add(_corriger(l));
+    sortie.add(corrigerOe(l));
   }
   return (lignes: sortie, parts: parts);
 }
@@ -247,7 +248,7 @@ String _trouverTitre(List<String> entete) {
       for (var i = 0; i < b.length; i++)
         if (i == b.length - 1 || b[i].length >= 30 || RegExp('[.!?,;:]').hasMatch(b[i])) b[i],
     ];
-    final e = majuscule(_corriger(garde.join(' ').trim()));
+    final e = majuscule(corrigerOe(garde.join(' ').trim()));
     if (e.length > 2) etapes.add(e);
   }
   return (etapes: etapes, mot: mots.join('\n'));
@@ -275,7 +276,7 @@ List<String> _recoller(List<String> lignes, bool depuisPhoto) {
       blocs.add(l);
     }
   }
-  return blocs.map((b) => majuscule(_corriger(b))).where((b) => b.length > 2).toList();
+  return blocs.map((b) => majuscule(corrigerOe(b))).where((b) => b.length > 2).toList();
 }
 
 /// Texte sans les titres « Ingrédients » et « Préparation » : une ligne qui
@@ -296,18 +297,19 @@ List<String> _recoller(List<String> lignes, bool depuisPhoto) {
   for (; i < lignes.length; i++) {
     final l = lignes[i].replaceFirst(_puce, '');
     if (ingredient(l)) {
-      ingredients.add(_corriger(l));
+      ingredients.add(corrigerOe(l));
     } else if (_estPhrase(l) || RegExp(r'^\d{1,2}\s*[.)]\s').hasMatch(l)) {
       break;
     } else {
-      ingredients.add(_corriger(l)); // « sel, poivre »
+      ingredients.add(corrigerOe(l)); // « sel, poivre »
     }
   }
   final etapes = lignes.sublist(i).takeWhile((l) => !_fin.hasMatch(l)).toList();
   return (ingredients: ingredients, etapes: _recoller(etapes, depuisPhoto));
 }
 
-String _devinerCategorie(String titre, List<String> ingredients) {
+/// Devine « Dessert », « Entrée » ou « Plat » ; à relire dans la fiche.
+String devinerCategorie(String titre, List<String> ingredients) {
   final t = normaliser(titre);
   if (RegExp('gateau|tarte aux? (pomme|fraise|citron|poire|chocolat|framboise|abricot|prune)s?(?![a-z]| de terre)|cake au (chocolat|citron|yaourt)|'
           'mousse au|crepe|biscuit|cookie|dessert|clafoutis|crumble|flan patissier|creme brulee|cannele|canele|madeleine|brownie|'

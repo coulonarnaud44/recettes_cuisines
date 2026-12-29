@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 
@@ -96,7 +97,11 @@ class Carnet extends ChangeNotifier {
             : const <String, dynamic>{};
     if (photo != null) depot.poser(Collections.photos, id, {'photo': photo.grande});
     if (r.id.isEmpty) {
-      depot.poser(Collections.recettes, id, {...r.tousLesChamps(), ...champsPhoto});
+      depot.poser(Collections.recettes, id, {
+        ...r.tousLesChamps(),
+        ...champsPhoto,
+        'created': DateTime.now().millisecondsSinceEpoch,
+      });
     } else {
       depot.modifier(Collections.recettes, id, {...r.champsFiche(), ...champsPhoto});
     }
@@ -168,18 +173,48 @@ class Carnet extends ChangeNotifier {
       Collections.planning, cle, Repas(recetteId: recette?.id ?? '', texte: recette?.titre ?? texte).champs(cle));
 
   void retirerRepas(String cle) => depot.supprimer(Collections.planning, cle);
+  void remettreRepas(String cle, Repas r) => depot.poser(Collections.planning, cle, r.champs(cle));
+
+  /// Propose un plat pas encore prévu autour du [cle], en privilégiant ceux
+  /// qui n'ont pas été cuisinés depuis longtemps.
+  Recette? idee(String cle, Random alea) {
+    final jour = lireJour(cle.substring(0, 10));
+    final prevus = {
+      for (final e in planning.entries)
+        if (lireJour(e.key.substring(0, 10)).difference(jour).inDays.abs() <= 7) e.value.recetteId,
+    };
+    var choix = recettes.where((r) => r.categorie == 'Plat' && !prevus.contains(r.id)).toList();
+    if (choix.isEmpty) choix = recettes.where((r) => !prevus.contains(r.id)).toList();
+    if (choix.isEmpty) return null;
+    String derniere(Recette r) => r.cuisinee.isEmpty ? '' : r.cuisinee.first;
+    choix.sort((a, b) => derniere(a).compareTo(derniere(b)));
+    return choix[alea.nextInt((choix.length / 2).ceil())];
+  }
 
   // ---------- Courses ----------
 
-  void ajouterArticles(List<Article> ajouts) {
+  /// Ajoute des articles en additionnant les doublons.
+  ///
+  /// Returns:
+  ///   De quoi annuler : les articles créés sont retirés, les quantités
+  ///   augmentées reviennent à leur valeur d'avant.
+  VoidCallback ajouterArticles(List<Article> ajouts) {
     final base = DateTime.now().millisecondsSinceEpoch;
     final dates = [
       for (final (i, a) in ajouts.indexed)
         Article(nom: a.nom, quantite: a.quantite, unite: a.unite, origine: a.origine, ajouteLe: base + i),
     ];
-    for (final a in fusionner(articles, dates, depot.nouvelId)) {
+    final avant = {for (final a in articles) a.id: a};
+    final touches = fusionner(articles, dates, depot.nouvelId);
+    for (final a in touches) {
       depot.poser(Collections.courses, a.id, a.champs());
     }
+    return () {
+      for (final a in touches) {
+        final ancien = avant[a.id];
+        ancien == null ? supprimerArticle(a.id) : remettreArticles([ancien]);
+      }
+    };
   }
 
   List<Article> _articlesDe(Recette r, double facteur) => [
@@ -192,15 +227,14 @@ class Carnet extends ChangeNotifier {
     return Article(nom: a.nom, quantite: a.quantite, unite: a.unite, origine: origine);
   }
 
-  /// Envoie les ingrédients d'une recette aux courses ; renvoie leur nombre.
-  int ajouterRecetteAuxCourses(Recette r, double facteur) {
+  /// Envoie les ingrédients d'une recette aux courses.
+  ({int articles, VoidCallback annuler}) ajouterRecetteAuxCourses(Recette r, double facteur) {
     final a = _articlesDe(r, facteur);
-    ajouterArticles(a);
-    return a.length;
+    return (articles: a.length, annuler: ajouterArticles(a));
   }
 
   /// Envoie les ingrédients d'une semaine aux courses.
-  ({int articles, int repas}) ajouterSemaineAuxCourses(List<DateTime> jours) {
+  ({int articles, int repas, VoidCallback annuler}) ajouterSemaineAuxCourses(List<DateTime> jours) {
     final ajouts = <Article>[];
     var repas = 0;
     for (final j in jours) {
@@ -211,8 +245,7 @@ class Carnet extends ChangeNotifier {
         ajouts.addAll(_articlesDe(r, 1));
       }
     }
-    ajouterArticles(ajouts);
-    return (articles: ajouts.length, repas: repas);
+    return (articles: ajouts.length, repas: repas, annuler: ajouterArticles(ajouts));
   }
 
   void cocher(Article a, bool coche) => depot.modifier(Collections.courses, a.id, {'done': coche});
@@ -228,12 +261,19 @@ class Carnet extends ChangeNotifier {
 
   void supprimerArticle(String id) => depot.supprimer(Collections.courses, id);
 
-  int viderCoches() {
+  /// Retire les articles cochés et les renvoie, pour pouvoir annuler.
+  List<Article> viderCoches() {
     final coches = articles.where((a) => a.coche).toList();
     for (final a in coches) {
       supprimerArticle(a.id);
     }
-    return coches.length;
+    return coches;
+  }
+
+  void remettreArticles(List<Article> liste) {
+    for (final a in liste) {
+      depot.poser(Collections.courses, a.id, a.champs());
+    }
   }
 }
 

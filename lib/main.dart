@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -12,9 +14,11 @@ import 'donnees/depot_firestore.dart';
 import 'donnees/depot_local.dart';
 import 'ecrans/accueil.dart';
 import 'ecrans/connexion.dart';
+import 'logique/minuteurs.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(Minuteurs.instance.demarrer());
   if (!ConfigFirebase.prete) {
     // Partage pas encore configuré : carnet sur cet appareil seulement
     final depot = await DepotLocal.ouvrir();
@@ -22,11 +26,15 @@ Future<void> main() async {
     return;
   }
   await Firebase.initializeApp(options: ConfigFirebase.options);
+  if (ConfigFirebase.emulateur) {
+    await FirebaseAuth.instance.useAuthEmulator('127.0.0.1', 9099);
+    FirebaseFirestore.instance.useFirestoreEmulator('127.0.0.1', 8085);
+  }
   await FirebaseAuth.instance.setLanguageCode('fr');
-  FirebaseFirestore.instance.settings = const Settings(
+  FirebaseFirestore.instance.settings = FirebaseFirestore.instance.settings.copyWith(
     persistenceEnabled: true,
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-    webPersistentTabManager: WebPersistentMultipleTabManager(),
+    webPersistentTabManager: const WebPersistentMultipleTabManager(),
   );
   runApp(Portique());
 }

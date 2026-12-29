@@ -141,6 +141,17 @@ ThemeData themeCarnet(Brightness clarte) {
       focusedErrorBorder: bord(t.rouge, 2),
       errorStyle: corps(13, t.rouge),
     ),
+    chipTheme: ChipThemeData(
+      backgroundColor: t.papier,
+      selectedColor: t.encre,
+      side: BorderSide(color: t.bord),
+      shape: const StadiumBorder(),
+      showCheckmark: false,
+      // Seule la couleur peut dépendre de l'état dans une pastille
+      labelStyle: corps(
+          14, WidgetStateColor.resolveWith((e) => e.contains(WidgetState.selected) ? t.fond : t.encre),
+          graisse: 600),
+    ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: t.encre,

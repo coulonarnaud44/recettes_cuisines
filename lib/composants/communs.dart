@@ -179,7 +179,14 @@ Future<T?> ouvrirFeuille<T>(BuildContext context, {required String titre, requir
     );
 
 /// Demande une confirmation ; vrai si l'utilisateur accepte.
-Future<bool> confirmer(BuildContext context, {required String titre, required String texte, required String action}) async =>
+Future<bool> confirmer(
+  BuildContext context, {
+  required String titre,
+  required String texte,
+  required String action,
+  String refus = 'Annuler',
+  bool danger = true,
+}) async =>
     await ouvrirFeuille<bool>(
       context,
       titre: titre,
@@ -187,9 +194,9 @@ Future<bool> confirmer(BuildContext context, {required String titre, required St
         Text(texte, style: corps(15, Teintes.de(context).discret)),
         const SizedBox(height: 16),
         DeuxBoutons(
-          gauche: OutlinedButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+          gauche: OutlinedButton(onPressed: () => Navigator.pop(context, false), child: Text(refus)),
           droite: FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Teintes.de(context).rouge),
+            style: danger ? FilledButton.styleFrom(backgroundColor: Teintes.de(context).rouge) : null,
             onPressed: () => Navigator.pop(context, true),
             child: Text(action, textAlign: TextAlign.center),
           ),
@@ -220,4 +227,15 @@ class Indication extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(texte,
       textAlign: centre ? TextAlign.center : TextAlign.start, style: corps(15, Teintes.de(context).discret));
+}
+
+/// Libellé court qui rétrécit au lieu d'être coupé quand la police est agrandie.
+class UneLigne extends StatelessWidget {
+  const UneLigne(this.texte, {super.key, this.style});
+  final String texte;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(texte, maxLines: 1, style: style));
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -85,12 +86,13 @@ void main() {
       ..planifier('${cleJour(jours[6])}-soir', recette: c.recette(id))
       ..planifier('${cleJour(jours[2])}-soir', texte: 'Restes');
     await pumpEventQueue();
-    expect(c.ajouterSemaineAuxCourses(jours), (articles: 4, repas: 2));
+    final b = c.ajouterSemaineAuxCourses(jours);
+    expect((b.articles, b.repas), (4, 2));
     await pumpEventQueue();
     expect({for (final a in c.articles) a.nom: a.quantite}, {'farine': 500, 'pommes': 6});
     c.cocher(c.articles.first, true);
     await pumpEventQueue();
-    expect(c.viderCoches(), 1);
+    expect(c.viderCoches(), hasLength(1));
     await pumpEventQueue();
     expect(c.articles, hasLength(1));
   });
@@ -161,6 +163,45 @@ void main() {
   test('un fichier étranger est refusé', () {
     for (final s in ['', 'abc', '[]', '{}', '{"app":"autre","recipes":[]}']) {
       expect(() => Sauvegarde.lire(utf8.encode(s)), throwsFormatException, reason: s);
+    }
+  });
+
+  test('annuler un ajout aux courses rend la liste d\'avant', () async {
+    final (_, c) = await _ouvrir();
+    final id = c.enregistrer(_tarte);
+    c.ajouterArticles(const [Article(nom: 'farine', quantite: 100, unite: 'g')]);
+    await pumpEventQueue();
+    final b = c.ajouterRecetteAuxCourses(c.recette(id)!, 1);
+    await pumpEventQueue();
+    expect({for (final a in c.articles) a.nom: a.quantite}, {'farine': 350, 'pommes': 3});
+    b.annuler();
+    await pumpEventQueue();
+    expect({for (final a in c.articles) a.nom: a.quantite}, {'farine': 100});
+  });
+
+  test('envoi du carnet d\'essai : une recette déjà partagée est gardée', () async {
+    final (d, c) = await _ouvrir();
+    final id = c.enregistrer(_tarte);
+    await pumpEventQueue();
+    final fichier = Sauvegarde.lire(await creerSauvegarde(d));
+    c.enregistrer(Recette(id: id, titre: 'Tarte modifiée'));
+    await fichier.restaurer(d, garderExistantes: true);
+    await pumpEventQueue();
+    expect(c.recettes.single.titre, 'Tarte modifiée');
+    await fichier.restaurer(d);
+    await pumpEventQueue();
+    expect(c.recettes.single.titre, 'Tarte');
+  });
+
+  test('idée de repas : pas un plat déjà prévu cette semaine', () async {
+    final (_, c) = await _ouvrir();
+    final prevue = c.enregistrer(_tarte), libre = c.enregistrer(_tarte);
+    c.enregistrer(const Recette(titre: 'Glace', categorie: 'Dessert'));
+    await pumpEventQueue();
+    c.planifier('2026-12-30-soir', recette: c.recette(prevue));
+    await pumpEventQueue();
+    for (var i = 0; i < 20; i++) {
+      expect(c.idee('2026-12-29-midi', Random(i))?.id, libre);
     }
   });
 }

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../composants/communs.dart';
+import '../composants/envoi.dart';
+import '../composants/photo_plein_ecran.dart';
 import '../donnees/carnet.dart';
 import '../logique/dates.dart';
 import '../logique/modeles.dart';
+import '../logique/partage.dart';
 import '../logique/quantites.dart';
 import '../logique/texte.dart';
 import '../theme.dart';
@@ -65,6 +68,11 @@ class _FicheState extends State<Fiche> {
     return Scaffold(
       appBar: AppBar(actions: [
         IconButton(
+          tooltip: 'Envoyer la recette',
+          icon: const Icon(Icons.share_outlined),
+          onPressed: () => envoyer(texteRecette(r, facteur: facteur, parts: parts), sujet: r.titre),
+        ),
+        IconButton(
           tooltip: 'Modifier',
           icon: const Icon(Icons.edit_outlined),
           onPressed: () async {
@@ -122,8 +130,11 @@ class _FicheState extends State<Fiche> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Polaroid(
-              child: AspectRatio(
-                  aspectRatio: 4 / 3, child: PhotoCarnet(_photo.isEmpty ? r.vignette : _photo)),
+              child: GestureDetector(
+                onTap: () => voirPhoto(context, _photo.isEmpty ? r.vignette : _photo),
+                child: AspectRatio(
+                    aspectRatio: 4 / 3, child: PhotoCarnet(_photo.isEmpty ? r.vignette : _photo)),
+              ),
             ),
           ),
         ),
@@ -148,7 +159,7 @@ class _FicheState extends State<Fiche> {
   Widget _chiffres(Recette r, int parts, Teintes t) {
     Widget colonne(String nom, Widget valeur) => Expanded(
           child: Column(children: [
-            Text(nom, style: corps(12.5, t.discret)),
+            UneLigne(nom, style: corps(12.5, t.discret)),
             SizedBox(height: 40, child: Center(child: FittedBox(child: valeur))),
           ]),
         );
@@ -220,8 +231,11 @@ class _FicheState extends State<Fiche> {
       IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           tuile(Icons.shopping_cart_outlined, 'Aux courses', () {
-            final n = _carnet.ajouterRecetteAuxCourses(r, facteur);
-            annoncer(n == 0 ? "Cette recette n'a pas d'ingrédients." : '${pluriel(n, 'article ajouté')} aux courses');
+            final b = _carnet.ajouterRecetteAuxCourses(r, facteur);
+            b.articles == 0
+                ? annoncer("Cette recette n'a pas d'ingrédients.")
+                : annoncer('${pluriel(b.articles, 'article ajouté')} aux courses',
+                    action: 'Annuler', surAction: b.annuler);
           }),
           const SizedBox(width: 8),
           tuile(Icons.calendar_month_outlined, 'Planifier', () => choisirCreneau(context, r)),

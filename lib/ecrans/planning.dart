@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../composants/communs.dart';
@@ -65,9 +67,10 @@ class _EcranPlanningState extends State<EcranPlanning> {
             label: const Text('Ingrédients de la semaine aux courses', textAlign: TextAlign.center),
             onPressed: () {
               final b = carnet.ajouterSemaineAuxCourses(dates);
-              annoncer(b.repas == 0
-                  ? 'Aucune recette planifiée cette semaine.'
-                  : '${pluriel(b.articles, 'article ajouté')} pour ${b.repas} repas');
+              b.articles == 0
+                  ? annoncer('Aucune recette planifiée cette semaine.')
+                  : annoncer('${pluriel(b.articles, 'article ajouté')} pour ${b.repas} repas',
+                      action: 'Annuler', surAction: b.annuler);
             },
           ),
         ]),
@@ -124,7 +127,10 @@ class _EcranPlanningState extends State<EcranPlanning> {
         IconButton(
           tooltip: 'Retirer',
           icon: Icon(Icons.close, size: 20, color: t.discret),
-          onPressed: () => carnet.retirerRepas(cle),
+          onPressed: () {
+            carnet.retirerRepas(cle);
+            annoncer('Repas retiré', action: 'Annuler', surAction: () => carnet.remettreRepas(cle, repas!));
+          },
         ),
     ]);
   }
@@ -173,9 +179,24 @@ class _ChoixRepasState extends State<_ChoixRepas> {
         decoration: const InputDecoration(hintText: 'Chercher, ou écrire « Restes »…', counterText: ''),
         onChanged: (_) => setState(() {}),
         onSubmitted: (_) {
-          if (saisie.isNotEmpty) _choisir(texte: saisie);
+          if (saisie.isEmpty) return;
+          // Le nom exact d'une recette la choisit, au lieu d'en faire une note
+          final exacte = recettes.where((r) => normaliser(r.titre) == cherche).firstOrNull;
+          exacte != null ? _choisir(recette: exacte) : _choisir(texte: saisie);
         },
       ),
+      if (saisie.isEmpty && recettes.length > 2)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            icon: const Icon(Icons.casino_outlined),
+            label: const Text('Donne-moi une idée'),
+            onPressed: () {
+              final r = CarnetScope.of(context).idee(widget.cle, Random());
+              r == null ? annoncer('Tout est déjà prévu cette semaine.') : setState(() => _texte.text = r.titre);
+            },
+          ),
+        ),
       if (saisie.isNotEmpty)
         ListTile(
           leading: const Icon(Icons.edit_note),

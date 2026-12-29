@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Utilisés par les notifications, donc invisibles pour le nettoyage automatique -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/minuteur,@drawable/ic_minuteur" />

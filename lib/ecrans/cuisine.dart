@@ -5,6 +5,7 @@ import '../donnees/carnet.dart';
 import '../logique/durees.dart';
 import '../logique/minuteurs.dart';
 import '../logique/quantites.dart';
+import '../composants/communs.dart';
 import '../theme.dart';
 import 'fiche.dart';
 
@@ -69,10 +70,18 @@ class _ModeCuisineState extends State<ModeCuisine> {
               children: [
                 LinearProgressIndicator(
                     value: (etape + 1) / n, minHeight: 5, color: t.rouge, backgroundColor: t.trait),
+                // Les bulles des minuteurs ne doivent pas cacher les ingrédients
+                ListenableBuilder(
+                  listenable: Minuteurs.instance,
+                  builder: (_, _) => SizedBox(height: 50.0 * Minuteurs.instance.actifs.length),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 8, 8, 0),
                   child: Row(children: [
-                    Expanded(child: Text('Étape ${etape + 1} / $n', style: plume(32, t.rouge))),
+                    Expanded(
+                        child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: UneLigne('Étape ${etape + 1} / $n', style: plume(32, t.rouge)))),
                     if (r.ingredients.isNotEmpty)
                       TextButton(
                         onPressed: () => setState(() => _ingredients = !_ingredients),
@@ -115,16 +124,16 @@ class _ModeCuisineState extends State<ModeCuisine> {
                     Expanded(
                       flex: 5,
                       child: OutlinedButton(
-                          onPressed: etape > 0 ? () => _aller(etape - 1) : null, child: const Text('Précédente')),
+                          onPressed: etape > 0 ? () => _aller(etape - 1) : null, child: const UneLigne('Précédente')),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       flex: 7,
                       child: etape < n - 1
-                          ? FilledButton(onPressed: () => _aller(etape + 1), child: const Text('Suivante'))
+                          ? FilledButton(onPressed: () => _aller(etape + 1), child: const UneLigne('Suivante'))
                           : FilledButton.icon(
                               icon: const Icon(Icons.check),
-                              label: const Text("C'est prêt !"),
+                              label: const UneLigne("C'est prêt !"),
                               onPressed: () {
                                 Navigator.pop(context);
                                 noterCuisinee(carnet, r);

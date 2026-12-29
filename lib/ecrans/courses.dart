@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../composants/communs.dart';
+import '../composants/envoi.dart';
 import '../donnees/carnet.dart';
 import '../logique/courses.dart';
 import '../logique/modeles.dart';
@@ -71,15 +72,9 @@ class _EcranCoursesState extends State<EcranCourses> {
     _foyerNom.requestFocus();
   }
 
-  Future<void> _copier(List<Article> articles) async {
+  void _avecTexte(List<Article> articles, void Function(String) action) {
     final texte = texteListe(articles);
-    if (texte.isEmpty) return annoncer('La liste est vide.');
-    try {
-      await Clipboard.setData(ClipboardData(text: texte));
-      annoncer('Liste copiée');
-    } on Exception {
-      annoncer("La copie n'est pas possible ici.");
-    }
+    texte.isEmpty ? annoncer('La liste est vide.') : action(texte);
   }
 
   @override
@@ -96,7 +91,15 @@ class _EcranCoursesState extends State<EcranCourses> {
       children: [
         Colonne(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('La liste de courses', style: plume(38, t.bleu)),
+            Row(children: [
+              Expanded(child: Text('La liste de courses', style: plume(38, t.bleu))),
+              IconButton(
+                tooltip: 'Envoyer la liste',
+                icon: const Icon(Icons.share_outlined),
+                onPressed: () =>
+                    _avecTexte(carnet.articles, (s) => envoyer(s, sujet: 'Liste de courses')),
+              ),
+            ]),
             const SizedBox(height: 10),
             _saisie(),
             const SizedBox(height: 14),
@@ -124,14 +127,17 @@ class _EcranCoursesState extends State<EcranCourses> {
                 icon: const Icon(Icons.done_all),
                 label: const Text('Vider les cochés'),
                 onPressed: () {
-                  final n = carnet.viderCoches();
-                  annoncer(n == 0 ? 'Aucun article coché.' : '${pluriel(n, 'article retiré')} de la liste');
+                  final retires = carnet.viderCoches();
+                  retires.isEmpty
+                      ? annoncer('Aucun article coché.')
+                      : annoncer('${pluriel(retires.length, 'article retiré')} de la liste',
+                          action: 'Annuler', surAction: () => carnet.remettreArticles(retires));
                 },
               ),
               droite: OutlinedButton.icon(
                 icon: const Icon(Icons.copy),
                 label: const Text('Copier la liste'),
-                onPressed: () => _copier(carnet.articles),
+                onPressed: () => _avecTexte(carnet.articles, (s) => copier(s, 'Liste copiée')),
               ),
             ),
           ]),
@@ -151,7 +157,7 @@ class _EcranCoursesState extends State<EcranCourses> {
         const SizedBox(height: 8),
         Row(children: [
           SizedBox(
-            width: 76,
+            width: MediaQuery.textScalerOf(context).scale(76).clamp(76, 100),
             child: TextField(
               controller: _quantite,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -163,7 +169,7 @@ class _EcranCoursesState extends State<EcranCourses> {
           const SizedBox(width: 8),
           SizedBox(width: 124, child: ChoixUnite(valeur: _unite, surChoix: (u) => setState(() => _unite = u))),
           const SizedBox(width: 8),
-          Expanded(child: FilledButton(onPressed: _ajouter, child: const Text('Ajouter'))),
+          Expanded(child: FilledButton(onPressed: _ajouter, child: const UneLigne('Ajouter'))),
         ]),
       ]);
 
@@ -206,7 +212,11 @@ class _EcranCoursesState extends State<EcranCourses> {
       IconButton(
         tooltip: 'Supprimer',
         icon: Icon(Icons.close, size: 20, color: t.discret),
-        onPressed: () => carnet.supprimerArticle(a.id),
+        onPressed: () {
+          carnet.supprimerArticle(a.id);
+          annoncer('${majuscule(a.nom)} : retiré',
+              action: 'Annuler', surAction: () => carnet.remettreArticles([a]));
+        },
       ),
     ]);
   }

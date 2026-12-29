@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../composants/choix_photo.dart';
 import '../composants/communs.dart';
+import '../composants/photo_plein_ecran.dart';
 import '../donnees/carnet.dart';
 import '../logique/dates.dart';
 import '../logique/modeles.dart';
@@ -67,9 +68,12 @@ class _JournalRecetteState extends State<JournalRecette> {
         if (n.photo.isNotEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: PhotoCarnet(n.photo, largeur: 280, ajustement: BoxFit.contain),
+            child: GestureDetector(
+              onTap: () => voirPhoto(context, n.photo),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: PhotoCarnet(n.photo, largeur: 280, ajustement: BoxFit.contain),
+              ),
             ),
           ),
       ]);

@@ -86,7 +86,12 @@ class Sauvegarde {
   ///
   /// Une recette déjà présente est remplacée par celle du fichier ; un repas
   /// ou une note déjà présents sont gardés tels quels. Rien n'est supprimé.
-  Future<void> restaurer(Depot depot) async {
+  /// Avec [garderExistantes], les recettes déjà présentes sont gardées aussi.
+  Future<void> restaurer(Depot depot, {bool garderExistantes = false}) async {
+    final presentes = {
+      if (garderExistantes)
+        for (final d in await depot.lireTout(Collections.recettes)) d.id,
+    };
     final repasPresents = {for (final d in await depot.lireTout(Collections.planning)) d.id};
     final notesPresentes = {for (final d in await depot.lireTout(Collections.journal)) d.id};
     final titres = <String, String>{};
@@ -95,6 +100,7 @@ class Sauvegarde {
       final id = '${brut['id']}';
       final r = Recette.lire(id, brut);
       titres[id] = r.titre;
+      if (presentes.contains(id)) continue;
       final photo = await _photo(brut['photo']);
       depot.poser(Collections.recettes, id, {
         ...r.tousLesChamps(),

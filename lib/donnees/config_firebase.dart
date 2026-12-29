@@ -15,9 +15,16 @@ abstract final class ConfigFirebase {
   static const _cleAndroid = '';
   static const _appliAndroid = '';
 
-  static bool get prete => _projet.isNotEmpty && options.apiKey.isNotEmpty && options.appId.isNotEmpty;
+  /// Essais sur ce PC avec l'émulateur Firebase :
+  /// `flutter run -d chrome --dart-define=EMULATEUR=true`.
+  static const emulateur = bool.fromEnvironment('EMULATEUR');
 
-  static FirebaseOptions get options => FirebaseOptions(
+  static bool get prete => emulateur || _projet.isNotEmpty && options.apiKey.isNotEmpty && options.appId.isNotEmpty;
+
+  static FirebaseOptions get options => emulateur
+      ? const FirebaseOptions(
+          apiKey: 'essai', appId: '1:1:web:1', messagingSenderId: '1', projectId: 'demo-recettes')
+      : FirebaseOptions(
         apiKey: kIsWeb ? _cleWeb : _cleAndroid,
         appId: kIsWeb ? _appliWeb : _appliAndroid,
         messagingSenderId: _expediteur,

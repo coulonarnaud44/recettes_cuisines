@@ -1,25 +1,41 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../composants/choix_photo.dart';
 import '../composants/communs.dart';
 import '../donnees/lecture_photo.dart';
+import '../donnees/lien.dart';
+import '../donnees/photos.dart';
+import '../logique/import_lien.dart';
 import '../logique/import_recette.dart';
 import '../logique/modeles.dart';
 import '../theme.dart';
 
-/// Import d'un texte collé ou d'une photo ; rend une [Recette] à relire.
+/// Recette importée, à relire, avec sa photo si elle vient d'un site.
+typedef Import = ({Recette recette, PhotoPrete? photo});
+
+/// Import d'un lien, d'un texte collé ou d'une photo ; rend un [Import].
 class EcranImport extends StatefulWidget {
-  const EcranImport({super.key});
+  const EcranImport({super.key, this.texte = ''});
+
+  /// Lien ou texte reçu d'une autre appli, traité aussitôt.
+  final String texte;
 
   @override
   State<EcranImport> createState() => _EcranImportState();
 }
 
 class _EcranImportState extends State<EcranImport> {
-  final _texte = TextEditingController();
+  late final _texte = TextEditingController(text: widget.texte);
   bool _lecture = false;
   bool _depuisPhoto = false;
   String _etat = '';
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.texte.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _remplir());
+  }
 
   @override
   void dispose() {
@@ -58,9 +74,38 @@ class _EcranImportState extends State<EcranImport> {
     });
   }
 
+  Future<void> _ouvrirLien(Uri lien) async {
+    setState(() {
+      _lecture = true;
+      _etat = 'Lecture de ${lien.host}…';
+    });
+    var etat = "Je n'ai pas trouvé de recette sur cette page. Copiez son texte et collez-le ici.";
+    try {
+      final r = await importerLien(lien);
+      if (!mounted) return;
+      if (r != null) return Navigator.pop<Import>(context, r);
+    } on Object catch (e) {
+      debugPrint('Import de $lien : $e');
+      etat = kIsWeb
+          ? "Un navigateur ne permet pas de lire un autre site : copiez le texte de la page et "
+              "collez-le ici. L'appli Android, elle, sait ouvrir les liens."
+          : "Cette page n'a pas pu être ouverte. Vérifiez la connexion, ou copiez son texte ici.";
+    }
+    if (!mounted) return;
+    setState(() {
+      _lecture = false;
+      _etat = etat;
+    });
+  }
+
   void _remplir() {
     if (_texte.text.trim().isEmpty) {
       setState(() => _etat = "Collez d'abord le texte de la recette, ou lisez une photo.");
+      return;
+    }
+    final lien = trouverLien(_texte.text);
+    if (lien != null) {
+      _ouvrirLien(lien);
       return;
     }
     final Recette? r = decouperRecette(_texte.text, depuisPhoto: _depuisPhoto);
@@ -69,7 +114,7 @@ class _EcranImportState extends State<EcranImport> {
           '« Ingrédients » avant la liste et « Préparation » avant les étapes.');
       return;
     }
-    Navigator.pop(context, r);
+    Navigator.pop<Import>(context, (recette: r, photo: null));
   }
 
   @override
@@ -80,13 +125,14 @@ class _EcranImportState extends State<EcranImport> {
           child: Colonne(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
               Text('Importer une recette', style: plume(38, Teintes.de(context).bleu)),
-              const Indication('Sur Marmiton ou un blog, copiez tout le texte de la page et collez-le ici. '
+              const Indication('${kIsWeb ? '' : 'Collez le lien de la recette (Marmiton, un blog…). Sinon, '}'
+                  '${kIsWeb ? 'Sur Marmiton ou un blog, copiez' : 'copiez'} tout le texte de la page et collez-le ici. '
                   "Vous relirez la fiche avant de l'enregistrer."),
               TextField(
                 controller: _texte,
                 minLines: 8,
                 maxLines: 16,
-                decoration: const InputDecoration(hintText: 'Collez ici le texte de la recette'),
+                decoration: const InputDecoration(hintText: kIsWeb ? 'Collez ici le texte de la recette' : 'Collez ici le lien ou le texte'),
                 onChanged: (v) {
                   if (v.isEmpty) _depuisPhoto = false;
                 },
