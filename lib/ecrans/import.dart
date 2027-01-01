@@ -124,7 +124,7 @@ class _EcranImportState extends State<EcranImport> {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           child: Colonne(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
-              Text('Importer une recette', style: plume(38, Teintes.de(context).bleu)),
+              Text('Importer une recette', style: plume(38, Teintes.de(context).rouge)),
               const Indication('${kIsWeb ? '' : 'Collez le lien de la recette (Marmiton, un blog…). Sinon, '}'
                   '${kIsWeb ? 'Sur Marmiton ou un blog, copiez' : 'copiez'} tout le texte de la page et collez-le ici. '
                   "Vous relirez la fiche avant de l'enregistrer."),

@@ -7,14 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recettes_des_coulons/theme.dart';
 
-/// Une marmite bleue sur papier crème, avec un cœur.
+/// Une marmite rouge sur papier crème, avec un cœur.
 void _dessiner(Canvas c, double echelle) {
-  const t = Teintes.clair;
+  const t = Teintes.carnet;
   c.translate(512, 512);
   c.scale(echelle);
-  final bleu = Paint()..color = t.bleu;
+  final plein = Paint()..color = t.rouge;
   final trait = Paint()
-    ..color = t.bleu
+    ..color = t.rouge
     ..style = PaintingStyle.stroke
     ..strokeWidth = 44
     ..strokeCap = StrokeCap.round;
@@ -24,9 +24,9 @@ void _dessiner(Canvas c, double echelle) {
   c.drawRRect(
       RRect.fromLTRBAndCorners(-235, -60, 235, 270,
           bottomLeft: const Radius.circular(110), bottomRight: const Radius.circular(110)),
-      bleu);
-  c.drawRRect(boite(-265, -130, 265, -80, 25), bleu); // couvercle
-  c.drawRRect(boite(-45, -190, 45, -120, 28), bleu);
+      plein);
+  c.drawRRect(boite(-265, -130, 265, -80, 25), plein); // couvercle
+  c.drawRRect(boite(-45, -190, 45, -120, 28), plein);
   for (final x in const [-120.0, 0.0, 120.0]) {
     // vapeur
     c.drawPath(
@@ -35,7 +35,7 @@ void _dessiner(Canvas c, double echelle) {
           ..cubicTo(x - 45, -270, x + 45, -310, x, -350),
         trait
           ..strokeWidth = 26
-          ..color = t.rouge);
+          ..color = t.vert);
   }
   c.drawPath(
       Path()
@@ -46,7 +46,7 @@ void _dessiner(Canvas c, double echelle) {
 }
 
 void main() {
-  for (final (nom, fond, echelle) in [('icone', Teintes.clair.fond, 1.2), ('icone_avant', null, 0.85)]) {
+  for (final (nom, fond, echelle) in [('icone', Teintes.carnet.fond, 1.2), ('icone_avant', null, 0.85)]) {
     testWidgets(nom, (t) async {
       await t.runAsync(() async {
         final e = ui.PictureRecorder();

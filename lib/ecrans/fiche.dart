@@ -110,7 +110,7 @@ class _FicheState extends State<Fiche> {
               if (r.etapes.isNotEmpty) ..._etapes(r, t),
               if (r.mot.isNotEmpty) ...[
                 _titre('Le mot de la cuisinière', t),
-                Text(r.mot, style: plume(23, t.bleu).copyWith(height: 1.3)),
+                Text(r.mot, style: plume(23, t.encre).copyWith(height: 1.3)),
               ],
               _titre('Notre journal', t),
               JournalRecette(r.id),
@@ -122,7 +122,7 @@ class _FicheState extends State<Fiche> {
   }
 
   Widget _titre(String texte, Teintes t) =>
-      Padding(padding: const EdgeInsets.only(top: 26, bottom: 6), child: Text(texte, style: plume(31, t.rouge)));
+      Padding(padding: const EdgeInsets.only(top: 26, bottom: 6), child: Text(texte, style: plume(31, t.vert)));
 
   Widget _cadrePhoto(Recette r) => Padding(
         padding: const EdgeInsets.only(top: 6, bottom: 20),
@@ -141,9 +141,9 @@ class _FicheState extends State<Fiche> {
       );
 
   Widget _entete(Recette r, Teintes t) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(r.categorie, style: corps(15, t.rouge).copyWith(fontStyle: FontStyle.italic)),
+        Text(r.categorie, style: corps(15, t.vert).copyWith(fontStyle: FontStyle.italic)),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Text(r.titre, style: plume(40, t.bleu))),
+          Expanded(child: Text(r.titre, style: plume(40, t.rouge))),
           IconButton(
             tooltip: r.favori ? 'Retirer des favoris' : 'Ajouter aux favoris',
             iconSize: 28,
@@ -193,7 +193,7 @@ class _FicheState extends State<Fiche> {
           IconButton(
             tooltip: '$n sur 5',
             visualDensity: VisualDensity.compact,
-            color: Teintes.or,
+            color: t.or,
             icon: Icon(n <= r.note ? Icons.star : Icons.star_border),
             onPressed: () => _carnet.noter(r, n),
           ),
@@ -273,7 +273,7 @@ class _FicheState extends State<Fiche> {
                 TextSpan(children: [
                   TextSpan(
                       text: l.quantite,
-                      style: fait ? null : corps(16, t.bleu, graisse: 700)),
+                      style: fait ? null : corps(16, t.rouge, graisse: 700)),
                   TextSpan(text: l.reste),
                 ]),
                 style: style,
@@ -300,13 +300,13 @@ class _FicheState extends State<Fiche> {
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundColor: t.rouge,
+                    backgroundColor: t.vert,
                     child: _etapesCochees.contains(i)
                         ? Icon(Icons.check, size: 16, color: t.papier)
                         : CircleAvatar(
                             radius: 12.5,
                             backgroundColor: t.papier,
-                            child: Text('${i + 1}', style: corps(14, t.rouge, graisse: 600).copyWith(height: 1)),
+                            child: Text('${i + 1}', style: corps(14, t.vert, graisse: 600).copyWith(height: 1)),
                           ),
                   ),
                   const SizedBox(width: 12),

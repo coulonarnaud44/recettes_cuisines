@@ -28,17 +28,17 @@ class BullesMinuteurs extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Material(
-                    color: m.sonne ? t.rouge : t.encre,
+                    color: m.sonne ? t.rouge : t.beurre,
                     elevation: 4,
                     shape: const StadiumBorder(),
                     child: Padding(
                       padding: const EdgeInsets.only(left: 14, right: 2),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.timer_outlined, size: 18, color: t.fond),
+                        Icon(Icons.timer_outlined, size: 18, color: m.sonne ? t.papier : t.encre),
                         const SizedBox(width: 6),
                         Text(
                           m.sonne ? "C'est l'heure ! (${m.texte})" : _affichage(m.reste),
-                          style: corps(15, t.fond, graisse: 600)
+                          style: corps(15, m.sonne ? t.papier : t.encre, graisse: 600)
                               .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                         ),
                         Semantics(
@@ -49,7 +49,7 @@ class BullesMinuteurs extends StatelessWidget {
                             onTap: () => Minuteurs.instance.prolonger(m, const Duration(minutes: 1)),
                             child: Padding(
                                 padding: const EdgeInsets.all(11),
-                                child: Text('+1', style: corps(14, t.fond, graisse: 600).copyWith(height: 1.2))),
+                                child: Text('+1', style: corps(14, m.sonne ? t.papier : t.encre, graisse: 600).copyWith(height: 1.2))),
                           ),
                         ),
                         Semantics(
@@ -58,7 +58,7 @@ class BullesMinuteurs extends StatelessWidget {
                           child: InkResponse(
                             onTap: () => Minuteurs.instance.arreter(m),
                             child: Padding(
-                                padding: const EdgeInsets.all(11), child: Icon(Icons.close, size: 20, color: t.fond)),
+                                padding: const EdgeInsets.all(11), child: Icon(Icons.close, size: 20, color: m.sonne ? t.papier : t.encre)),
                           ),
                         ),
                       ]),

@@ -63,13 +63,13 @@ class _ModeCuisineState extends State<ModeCuisine> {
           appBar: AppBar(
             backgroundColor: t.papier,
             leading: const CloseButton(),
-            title: Text(r.titre, style: plume(26, t.bleu)),
+            title: Text(r.titre, style: plume(26, t.rouge)),
           ),
           body: SafeArea(
             child: Colonnes(
               children: [
                 LinearProgressIndicator(
-                    value: (etape + 1) / n, minHeight: 5, color: t.rouge, backgroundColor: t.trait),
+                    value: (etape + 1) / n, minHeight: 5, color: t.vert, backgroundColor: t.trait),
                 // Les bulles des minuteurs ne doivent pas cacher les ingrédients
                 ListenableBuilder(
                   listenable: Minuteurs.instance,
@@ -81,7 +81,7 @@ class _ModeCuisineState extends State<ModeCuisine> {
                     Expanded(
                         child: Align(
                             alignment: Alignment.centerLeft,
-                            child: UneLigne('Étape ${etape + 1} / $n', style: plume(32, t.rouge)))),
+                            child: UneLigne('Étape ${etape + 1} / $n', style: plume(32, t.vert)))),
                     if (r.ingredients.isNotEmpty)
                       TextButton(
                         onPressed: () => setState(() => _ingredients = !_ingredients),

@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'composants/bulles_minuteurs.dart';
@@ -24,13 +25,17 @@ class Appli extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         scaffoldMessengerKey: cleMessages,
         scrollBehavior: const _Defilement(),
-        theme: themeCarnet(Brightness.light),
-        darkTheme: themeCarnet(Brightness.dark),
+        theme: themeCarnet(),
         locale: const Locale('fr'),
         supportedLocales: const [Locale('fr')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         builder: (context, enfant) => Stack(children: [
-          enfant!,
+          // Icônes foncées dans la barre du téléphone, même en mode sombre
+          AnnotatedRegion(
+            value: SystemUiOverlayStyle.dark.copyWith(
+                statusBarColor: Colors.transparent, systemNavigationBarColor: Teintes.carnet.papier),
+            child: enfant!,
+          ),
           Positioned(
             top: MediaQuery.paddingOf(context).top + 60,
             right: 10,

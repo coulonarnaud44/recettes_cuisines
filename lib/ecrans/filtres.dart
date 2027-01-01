@@ -58,7 +58,7 @@ Future<void> ouvrirFiltres(
             droite: FilledButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(n == 0 ? 'Aucune recette' : 'Voir ${pluriel(n, 'recette')}',
-                    style: TextStyle(color: Teintes.de(context).surBleu))),
+                    style: TextStyle(color: Teintes.de(context).papier))),
           ),
         ]);
       });

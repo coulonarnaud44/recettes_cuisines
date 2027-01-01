@@ -92,7 +92,7 @@ class _Message extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
-                  Text(titre, textAlign: TextAlign.center, style: plume(38, Teintes.de(context).bleu)),
+                  Text(titre, textAlign: TextAlign.center, style: plume(38, Teintes.de(context).rouge)),
                   Indication(texte, centre: true),
                   if (action != null) FilledButton(onPressed: surAction, child: Text(action!)),
                   ?secondaire,
@@ -194,7 +194,7 @@ class _ConnexionState extends State<_Connexion> {
                 child: AutofillGroup(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
                     Text('Recettes des Coulons',
-                        textAlign: TextAlign.center, style: plume(44, Teintes.de(context).bleu)),
+                        textAlign: TextAlign.center, style: plume(44, Teintes.de(context).rouge)),
                     TextField(
                       controller: _courriel,
                       keyboardType: TextInputType.emailAddress,

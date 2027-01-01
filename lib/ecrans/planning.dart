@@ -31,7 +31,7 @@ class _EcranPlanningState extends State<EcranPlanning> {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 28), children: [
       Colonne(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Le planning des repas', style: plume(38, t.bleu)),
+          Text('Le planning des repas', style: plume(38, t.rouge)),
           Row(children: [
             IconButton(
               tooltip: 'Semaine précédente',
@@ -84,13 +84,14 @@ class _EcranPlanningState extends State<EcranPlanning> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Papier(
-        traitRouge: aujourdhui,
+        nappe: aujourdhui,
         marge: const EdgeInsets.fromLTRB(12, 8, 4, 6),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-            Text(jours[d.weekday - 1], style: plume(24, t.rouge)),
+            Text(jours[d.weekday - 1], style: plume(24, t.vert)),
             const SizedBox(width: 8),
-            Text(jourCourt(cle) + (aujourdhui ? " · aujourd'hui" : ''), style: corps(13, t.discret)),
+            Flexible(
+                child: Text(jourCourt(cle) + (aujourdhui ? " · aujourd'hui" : ''), style: corps(13, t.discret))),
           ]),
           for (final m in const ['midi', 'soir']) _creneau('$cle-$m', m, carnet, t),
         ]),
@@ -118,7 +119,7 @@ class _EcranPlanningState extends State<EcranPlanning> {
                   : Text(nom,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: corps(16, recette == null ? t.encre : t.bleu, graisse: 600)),
+                      style: corps(16, recette == null ? t.encre : t.rouge, graisse: 600)),
             ),
           ),
         ),
@@ -210,7 +211,7 @@ class _ChoixRepasState extends State<_ChoixRepas> {
             : ListView.builder(
                 itemCount: recettes.length,
                 itemBuilder: (_, i) => ListTile(
-                  title: Text(recettes[i].titre, style: corps(16, t.bleu, graisse: 600)),
+                  title: Text(recettes[i].titre, style: corps(16, t.rouge, graisse: 600)),
                   onTap: () => _choisir(recette: recettes[i]),
                 ),
               ),

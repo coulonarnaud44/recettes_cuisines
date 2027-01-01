@@ -50,7 +50,7 @@ class _JournalRecetteState extends State<JournalRecette> {
   Widget _note(NoteJournal n, Carnet carnet, Teintes t) =>
       Column(key: ValueKey(n.id), crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(jourCourt(n.date), style: plume(22, t.rouge))),
+          Expanded(child: Text(jourCourt(n.date), style: plume(22, t.vert))),
           IconButton(
             tooltip: 'Supprimer cette note',
             icon: Icon(Icons.close, size: 20, color: t.discret),

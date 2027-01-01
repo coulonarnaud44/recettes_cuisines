@@ -47,8 +47,8 @@ class _EcranListeState extends State<EcranListe> {
     final visibles = _visibles(carnet.recettes, _filtres);
     return Scaffold(
       floatingActionButton: FloatingActionButton(
-        backgroundColor: t.encre,
-        foregroundColor: t.fond,
+        backgroundColor: t.rouge,
+        foregroundColor: t.papier,
         shape: const CircleBorder(),
         tooltip: 'Ajouter une recette',
         onPressed: () => _ouvrir(const Formulaire()),
@@ -56,8 +56,9 @@ class _EcranListeState extends State<EcranListe> {
       ),
       body: Colonne(
         child: Column(children: [
+          UneLigne('Recettes des Coulons', style: plume(38, t.rouge)),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
             child: TextField(
               controller: _recherche,
               textInputAction: TextInputAction.search,
@@ -105,7 +106,7 @@ class _EcranListeState extends State<EcranListe> {
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
               itemCount: visibles.length + 1,
-              separatorBuilder: (_, i) => i < visibles.length - 1 ? const Divider() : const SizedBox.shrink(),
+              separatorBuilder: (_, _) => const SizedBox(height: 9),
               itemBuilder: (context, i) =>
                   i < visibles.length ? _ligne(visibles[i], t) : _pied(carnet, visibles.isEmpty),
             ),
@@ -128,7 +129,7 @@ class _EcranListeState extends State<EcranListe> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
         child: Material(
-          color: actif ? t.encre : Colors.transparent,
+          color: actif ? t.beurre : Colors.transparent,
           shape: const StadiumBorder(),
           child: InkWell(
             customBorder: const StadiumBorder(),
@@ -140,8 +141,8 @@ class _EcranListeState extends State<EcranListe> {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Center(
                 child: nom == _favoris
-                    ? Icon(Icons.favorite, size: 18, color: actif ? t.fond : t.rouge)
-                    : Text(nom, style: corps(14, actif ? t.fond : t.discret, graisse: 600)),
+                    ? Icon(Icons.favorite, size: 18, color: t.rouge)
+                    : Text(nom, style: corps(14, actif ? t.encre : t.discret, graisse: 600)),
               ),
             ),
           ),
@@ -150,36 +151,40 @@ class _EcranListeState extends State<EcranListe> {
     );
   }
 
-  Widget _ligne(Recette r, Teintes t) => InkWell(
-        onTap: () => _ouvrir(Fiche(r.id)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          child: Row(children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: PhotoCarnet(
-                r.vignette,
-                largeur: 58,
-                hauteur: 58,
-                siVide: Container(
-                  width: 58,
-                  height: 58,
-                  color: t.trait,
-                  alignment: Alignment.center,
-                  child: Text(r.titre.characters.first.toUpperCase(), style: plume(28, t.discret)),
+  Widget _ligne(Recette r, Teintes t) => Papier(
+        nappe: false,
+        marge: EdgeInsets.zero,
+        child: InkWell(
+          onTap: () => _ouvrir(Fiche(r.id)),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: PhotoCarnet(
+                  r.vignette,
+                  largeur: 58,
+                  hauteur: 58,
+                  siVide: Container(
+                    width: 58,
+                    height: 58,
+                    color: t.trait,
+                    alignment: Alignment.center,
+                    child: Text(r.titre.characters.first.toUpperCase(), style: plume(32, t.vert)),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(r.titre,
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: corps(16, t.encre, graisse: 600)),
-                if (r.tempsTotal > 0) Text(duree(r.tempsTotal), style: corps(14, t.discret)),
-              ]),
-            ),
-            if (r.favori) Icon(Icons.favorite, size: 16, color: t.rouge),
-          ]),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(r.titre,
+                      maxLines: 2, overflow: TextOverflow.ellipsis, style: corps(16, t.encre, graisse: 600)),
+                  if (r.tempsTotal > 0) Text(duree(r.tempsTotal), style: corps(14, t.discret)),
+                ]),
+              ),
+              if (r.favori) Icon(Icons.favorite, size: 18, color: t.rouge),
+            ]),
+          ),
         ),
       );
 

@@ -1,7 +1,7 @@
 name: recettes_des_coulons
 description: "Le carnet de recettes partagé de la famille Coulon."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.10.4
@@ -35,13 +35,13 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "icone/icone.png"
-  adaptive_icon_background: "#F3EAD8"
+  adaptive_icon_background: "#FBF1DC"
   adaptive_icon_foreground: "icone/icone_avant.png"
   web:
     generate: true
     image_path: "icone/icone.png"
-    background_color: "#F3EAD8"
-    theme_color: "#F3EAD8"
+    background_color: "#FBF1DC"
+    theme_color: "#FBF1DC"
 
 flutter:
   uses-material-design: true

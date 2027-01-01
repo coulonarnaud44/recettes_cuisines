@@ -92,7 +92,7 @@ class _EcranCoursesState extends State<EcranCourses> {
         Colonne(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Expanded(child: Text('La liste de courses', style: plume(38, t.bleu))),
+              Expanded(child: Text('La liste de courses', style: plume(38, t.rouge))),
               IconButton(
                 tooltip: 'Envoyer la liste',
                 icon: const Icon(Icons.share_outlined),
@@ -112,7 +112,7 @@ class _EcranCoursesState extends State<EcranCourses> {
                     child: Indication('La liste est vide. Ajoutez des articles ici ou depuis une recette.'),
                   ),
                 for (final e in parRayon.entries) ...[
-                  _titreGroupe(rayons[e.key]!, corps(13, t.rouge, graisse: 600)),
+                  _titreGroupe(rayons[e.key]!, corps(13, t.vert, graisse: 600)),
                   for (final a in e.value) _ligne(a, carnet, t),
                 ],
                 if (coches.isNotEmpty) ...[
@@ -207,7 +207,7 @@ class _EcranCoursesState extends State<EcranCourses> {
             ouvrirFeuille<void>(context, titre: "Modifier l'article", contenu: (_) => _ModifierArticle(a)),
         child: Text(q.isEmpty ? '+ qté' : q,
             semanticsLabel: q.isEmpty ? 'Modifier ${a.nom}' : '$q, modifier ${a.nom}',
-            style: corps(14, q.isEmpty ? t.discret : t.bleu, graisse: 600)),
+            style: corps(14, q.isEmpty ? t.discret : t.rouge, graisse: 600)),
       ),
       IconButton(
         tooltip: 'Supprimer',

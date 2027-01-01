@@ -30,12 +30,59 @@ class Colonne extends StatelessWidget {
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: child));
 }
 
-/// Feuille de papier avec son trait rouge en haut.
+/// Bande de nappe à carreaux vichy, avec un bord festonné si demandé.
+class Nappe extends StatelessWidget {
+  const Nappe({super.key, required this.hauteur, this.festons = false});
+  final double hauteur;
+  final bool festons;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: CustomPaint(size: Size(double.infinity, hauteur), painter: _Vichy(festons)),
+      );
+}
+
+class _Vichy extends CustomPainter {
+  const _Vichy(this.festons);
+  final bool festons;
+  static const _carreau = 7.0;
+
+  @override
+  void paint(Canvas canvas, Size taille) {
+    final fond = Offset.zero & taille;
+    canvas.save();
+    if (festons) {
+      final n = (taille.width / 28).ceil(), l = taille.width / n, droit = taille.height - l / 2;
+      final bord = Path()..addRect(Rect.fromLTWH(0, 0, taille.width, droit + .5));
+      for (var i = 0; i < n; i++) {
+        bord.addOval(Rect.fromLTWH(i * l, droit - l / 2, l, l));
+      }
+      canvas.clipPath(bord);
+    } else {
+      canvas.clipRect(fond);
+    }
+    canvas.drawRect(fond, Paint()..color = Teintes.carnet.papier);
+    // Deux trames à moitié transparentes : leur croisement donne le carreau foncé
+    final trame = Paint()..color = Teintes.carnet.rouge.withValues(alpha: 0.45);
+    for (var x = 0.0; x < taille.width; x += _carreau * 2) {
+      canvas.drawRect(Rect.fromLTWH(x, 0, _carreau, taille.height), trame);
+    }
+    for (var y = 0.0; y < taille.height; y += _carreau * 2) {
+      canvas.drawRect(Rect.fromLTWH(0, y, taille.width, _carreau), trame);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Vichy ancien) => ancien.festons != festons;
+}
+
+/// Fiche en carton avec sa bande de nappe en haut.
 class Papier extends StatelessWidget {
-  const Papier({super.key, required this.child, this.marge = const EdgeInsets.all(18), this.traitRouge = true});
+  const Papier({super.key, required this.child, this.marge = const EdgeInsets.all(18), this.nappe = true});
   final Widget child;
   final EdgeInsets marge;
-  final bool traitRouge;
+  final bool nappe;
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +91,9 @@ class Papier extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: t.papier,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: const [BoxShadow(color: Color(0x2E3C280A), blurRadius: 14, offset: Offset(0, 5))],
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.bord),
+        boxShadow: const [BoxShadow(color: Color(0x1F6E4A1A), blurRadius: 6, offset: Offset(0, 2))],
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -53,7 +101,7 @@ class Papier extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (traitRouge) Container(height: 3, color: t.rouge),
+            if (nappe) const Nappe(hauteur: 21),
             Padding(padding: marge, child: child),
           ],
         ),
@@ -169,7 +217,7 @@ Future<T?> ouvrirFeuille<T>(BuildContext context, {required String titre, requir
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(titre, style: plume(33, Teintes.de(context).bleu)),
+              Text(titre, style: plume(33, Teintes.de(context).rouge)),
               const SizedBox(height: 8),
               contenu(context),
             ],

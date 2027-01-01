@@ -230,7 +230,7 @@ void main() {
     expect(find.text('Semaine prochaine'), findsOneWidget);
   });
 
-  testWidgets('thème sombre et grand écran', (t) async {
+  testWidgets('appareil en mode sombre et grand écran', (t) async {
     final c = await _lancer(t, taille: const Size(1200, 800), sombre: true);
     c.enregistrer(_gratin);
     await t.pumpAndSettle();

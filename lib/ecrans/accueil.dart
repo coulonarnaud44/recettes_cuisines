@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../composants/communs.dart';
 import '../donnees/carnet.dart';
 import '../donnees/partage_recu.dart';
 import 'courses.dart';
@@ -51,10 +52,15 @@ class _AccueilState extends State<Accueil> {
       child: Scaffold(
         body: SafeArea(
           bottom: false,
-          child: IndexedStack(index: _onglet, children: [
-            EcranListe(surCompte: widget.surCompte),
-            const EcranPlanning(),
-            const EcranCourses(),
+          child: Column(children: [
+            const Nappe(hauteur: 26, festons: true),
+            Expanded(
+              child: IndexedStack(index: _onglet, children: [
+                EcranListe(surCompte: widget.surCompte),
+                const EcranPlanning(),
+                const EcranCourses(),
+              ]),
+            ),
           ]),
         ),
         bottomNavigationBar: NavigationBar(

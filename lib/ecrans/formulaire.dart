@@ -173,7 +173,7 @@ class _FormulaireState extends State<Formulaire> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
               children: [
-                Text(_creation ? 'Nouvelle recette' : 'Modifier la recette', style: plume(38, t.bleu)),
+                Text(_creation ? 'Nouvelle recette' : 'Modifier la recette', style: plume(38, t.rouge)),
                 if (_creation)
                   OutlinedButton.icon(
                     onPressed: _importer,
