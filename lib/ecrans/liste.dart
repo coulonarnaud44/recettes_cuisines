@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../appli.dart';
 import '../composants/communs.dart';
 import '../donnees/carnet.dart';
 import '../logique/dates.dart';
@@ -219,6 +220,10 @@ class _EcranListeState extends State<EcranListe> {
           padding: EdgeInsets.only(top: 4),
           child: Indication('Mode essai : le carnet reste sur cet appareil.', centre: true),
         ),
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text('Version $versionAppli', style: corps(13, Teintes.de(context).discret)),
+      ),
     ]);
   }
 }

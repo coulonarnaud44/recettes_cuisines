@@ -8,6 +8,10 @@ import 'composants/bulles_minuteurs.dart';
 import 'composants/communs.dart';
 import 'theme.dart';
 
+/// Version affichée dans l'appli, la même que dans `pubspec.yaml` (vérifié par
+/// un test).
+const versionAppli = '1.2.1';
+
 /// Glisser à la souris, pour l'étape par étape sur ordinateur.
 class _Defilement extends MaterialScrollBehavior {
   const _Defilement();

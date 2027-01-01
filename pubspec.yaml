@@ -1,7 +1,7 @@
 name: recettes_des_coulons
 description: "Le carnet de recettes partagé de la famille Coulon."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 1.2.0+3
+version: 1.2.1+4
 
 environment:
   sdk: ^3.10.4
